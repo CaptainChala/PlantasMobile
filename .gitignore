@@ -39,3 +39,8 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# variables locales (IP de tu PC)
+.env
+
+correcciones/

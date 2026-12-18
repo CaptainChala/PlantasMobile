@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "PlantasMobile",
+    "name": "Plantas",
     "slug": "PlantasMobile",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -10,6 +10,7 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.capitanchanclas.plantas",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -20,6 +21,30 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Plantas usa tus fotos para publicarlas en el catálogo.",
+          "cameraPermission": "Plantas usa la cámara para fotografiar las plantas del catálogo.",
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "scheme": "plantasmobile",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "a5d78ccd-5dbb-4f94-b98c-db953e79c5e8"
+      }
+    },
+    "owner": "capitanchanclas"
   }
 }
