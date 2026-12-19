@@ -1,8 +1,9 @@
 import { infiniteQueryOptions, keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { File } from 'expo-file-system'
+import { z } from 'zod'
 import { API_URL } from '../lib/config'
 import type { PlantValues } from '../lib/schemas'
-import type { Page, Plant, PlantPhoto } from '../types/types'
+import { pageSchema, PlantPhotoSchema, PlantSchema, type Plant, type PlantPhoto } from '../types/types'
 
 export class ApiError extends Error {
   constructor(
@@ -29,8 +30,15 @@ async function request(path: string, init?: RequestInit): Promise<Response> {
   return res
 }
 
-export async function getJson<T>(path: string): Promise<T> {
-  return (await request(path)).json() as Promise<T>
+// Si la API cambia de forma, mejor un error claro aquí que un undefined en medio de una pantalla.
+async function parse<T>(res: Response, schema: z.ZodType<T>): Promise<T> {
+  const result = schema.safeParse(await res.json())
+  if (!result.success) throw new ApiError('El servidor respondió algo inesperado.', res.status)
+  return result.data
+}
+
+export async function getJson<T>(path: string, schema: z.ZodType<T>): Promise<T> {
+  return parse(await request(path), schema)
 }
 
 export const plantQueries = {
@@ -41,7 +49,7 @@ export const plantQueries = {
     infiniteQueryOptions({
       queryKey: [...plantQueries.lists(), search],
       queryFn: ({ pageParam }) =>
-        getJson<Page<Plant>>(`/api/plants/?page=${pageParam}&search=${encodeURIComponent(search)}`),
+        getJson(`/api/plants/?page=${pageParam}&search=${encodeURIComponent(search)}`, pageSchema(PlantSchema)),
       initialPageParam: 1,
       getNextPageParam: (last, pages) => (last.next ? pages.length + 1 : undefined),
       // Deja la lista anterior en pantalla mientras llega la búsqueda nueva.
@@ -51,7 +59,7 @@ export const plantQueries = {
   detail: (id: string) =>
     queryOptions({
       queryKey: [...plantQueries.all(), id],
-      queryFn: () => getJson<Plant>(`/api/plants/${id}/`),
+      queryFn: () => getJson(`/api/plants/${id}/`, PlantSchema),
     }),
 }
 
@@ -64,7 +72,7 @@ export async function login(username: string, password: string): Promise<string>
     headers: json,
     body: JSON.stringify({ username, password }),
   })
-  return ((await res.json()) as { token: string }).token
+  return (await parse(res, z.object({ token: z.string() }))).token
 }
 
 /** Sin id crea; con id actualiza. */
@@ -74,7 +82,7 @@ export async function savePlant(token: string, id: string | undefined, values: P
     headers: { ...auth(token), ...json },
     body: JSON.stringify(values),
   })
-  return res.json() as Promise<Plant>
+  return parse(res, PlantSchema)
 }
 
 export async function deletePlant(token: string, id: string): Promise<void> {
@@ -88,7 +96,7 @@ export async function uploadPhoto(token: string, plantId: string, uri: string): 
   body.append('image', new File(uri))
   // Sin Content-Type a mano: fetch lo pone junto con el boundary.
   const res = await request('/api/photos/', { method: 'POST', headers: auth(token), body })
-  return res.json() as Promise<PlantPhoto>
+  return parse(res, PlantPhotoSchema)
 }
 
 export async function deletePhoto(token: string, photoId: number): Promise<void> {
