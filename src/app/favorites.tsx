@@ -1,8 +1,9 @@
 import { useQueries } from '@tanstack/react-query'
-import { FlatList, StyleSheet, Text } from 'react-native'
+import { FlatList, StyleSheet } from 'react-native'
 import { ApiError, plantQueries } from '../api/plants'
 import { PlantRow } from '../components/PlantRow'
-import { LoadError, Loading } from '../components/ui'
+import { colors } from '../components/theme'
+import { LoadError, Loading, StateView } from '../components/ui'
 import { useFavorites } from '../hooks/useFavorites'
 
 export default function Favorites() {
@@ -23,9 +24,17 @@ export default function Favorites() {
       data={queries.flatMap((query) => query.data ?? [])}
       keyExtractor={(plant) => String(plant.id)}
       renderItem={({ item }) => <PlantRow plant={item} />}
-      ListEmptyComponent={<Text style={styles.empty}>Toca el corazón de una planta para guardarla aquí</Text>}
+      contentContainerStyle={styles.list}
+      ListEmptyComponent={
+        <StateView
+          icon="heart-outline"
+          color={colors.favorite}
+          bg={colors.dangerSoft}
+          title="Toca el corazón de una planta para guardarla aquí"
+        />
+      }
     />
   )
 }
 
-const styles = StyleSheet.create({ empty: { padding: 24, textAlign: 'center' } })
+const styles = StyleSheet.create({ list: { flexGrow: 1, padding: 16, paddingBottom: 24 } })

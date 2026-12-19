@@ -2,11 +2,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as ImagePicker from 'expo-image-picker'
 import { Redirect, router, Stack, useLocalSearchParams } from 'expo-router'
 import { useRef, useState } from 'react'
+import Ionicons from '@expo/vector-icons/Ionicons'
 import { Alert, Image, Keyboard, Pressable, StyleSheet, Switch, Text, View } from 'react-native'
 import { ApiError, deletePhoto, deletePlant, plantQueries, savePlant, uploadPhoto } from '../../api/plants'
-import { Button, colors, ErrorText, Field, FormScroll, LoadError, Loading } from '../../components/ui'
+import { card, colors, font } from '../../components/theme'
+import { Button, ErrorBanner, Field, FormScroll, LoadError, Loading } from '../../components/ui'
 import { useSession } from '../../hooks/useSession'
-import { errorMessage } from '../../lib/errors'
 import { fieldErrors, plantSchema, type PlantValues } from '../../lib/schemas'
 import type { Plant } from '../../types/types'
 
@@ -49,7 +50,7 @@ function PlantForm({ token, plant }: { token: string; plant?: Plant }) {
 
   const onError = (error: Error) => {
     if (error instanceof ApiError && error.status === 401) {
-      Alert.alert('Tu sesión terminó', 'Entra de nuevo para seguir.')
+      Alert.alert('Tu sesión terminó', 'Entra de nuevo para seguir.', [{ text: 'Aceptar' }])
       void logout()
     }
   }
@@ -114,7 +115,9 @@ function PlantForm({ token, plant }: { token: string; plant?: Plant }) {
     Keyboard.dismiss()
     const { granted } = await ImagePicker.requestCameraPermissionsAsync()
     if (!granted) {
-      Alert.alert('Sin acceso a la cámara', 'Puedes darlo en los ajustes del teléfono, o elegir fotos de la galería.')
+      Alert.alert('Sin acceso a la cámara', 'Puedes darlo en los ajustes del teléfono, o elegir fotos de la galería.', [
+        { text: 'Aceptar' },
+      ])
       return
     }
     addPhotos(await ImagePicker.launchCameraAsync(pickerOptions))
@@ -129,42 +132,95 @@ function PlantForm({ token, plant }: { token: string; plant?: Plant }) {
   return (
     <FormScroll>
       <Stack.Screen options={{ title: plant ? 'Editar planta' : 'Nueva planta' }} />
-      <View style={styles.photos}>
-        {photos.map((photo) => (
-          <PhotoThumb
-            key={photo.id}
-            uri={photo.image}
+      <View style={styles.photoSection}>
+        <Text style={styles.label}>Fotos</Text>
+        {photos.length + newPhotos.length > 0 ? (
+          <View style={styles.photos}>
+            {photos.map((photo, i) => (
+              <PhotoThumb
+                key={photo.id}
+                uri={photo.image}
+                cover={i === 0}
+                disabled={isBusy}
+                onRemove={() => confirm('¿Borrar esta foto?', () => removePhoto.mutate(photo.id))}
+              />
+            ))}
+            {newPhotos.map((uri, i) => (
+              <PhotoThumb
+                key={uri}
+                uri={uri}
+                cover={photos.length === 0 && i === 0}
+                disabled={isBusy}
+                onRemove={() => setNewPhotos((current) => current.filter((pending) => pending !== uri))}
+              />
+            ))}
+          </View>
+        ) : (
+          <View style={styles.noPhotos}>
+            <Ionicons name="images-outline" size={24} color={colors.textMuted} />
+            <Text style={styles.noPhotosText}>Sin fotos todavía</Text>
+          </View>
+        )}
+        <View style={styles.photoActions}>
+          <Button title="Tomar foto" kind="secondary" icon="camera-outline" disabled={isBusy} onPress={takePhoto} />
+          <Button
+            title="Elegir de galería"
+            kind="secondary"
+            icon="images-outline"
             disabled={isBusy}
-            onRemove={() => confirm('¿Borrar esta foto?', () => removePhoto.mutate(photo.id))}
+            onPress={pickPhotos}
           />
-        ))}
-        {newPhotos.map((uri) => (
-          <PhotoThumb
-            key={uri}
-            uri={uri}
-            disabled={isBusy}
-            onRemove={() => setNewPhotos((current) => current.filter((pending) => pending !== uri))}
-          />
-        ))}
+        </View>
       </View>
-      <View style={styles.photoActions}>
-        <Button title="Tomar foto" kind="plain" disabled={isBusy} onPress={takePhoto} />
-        <Button title="Elegir de galería" kind="plain" disabled={isBusy} onPress={pickPhotos} />
+      <Field
+        label="Nombre"
+        value={name}
+        onChangeText={setName}
+        error={errors.name}
+        editable={!isBusy}
+        placeholder="Ej: Monstera deliciosa"
+      />
+      <Field
+        label="Precio"
+        value={price}
+        onChangeText={setPrice}
+        error={errors.price}
+        editable={!isBusy}
+        keyboardType="number-pad"
+        placeholder="$15.000"
+      />
+      <Field label="Descripción" value={description} onChangeText={setDescription} editable={!isBusy} multiline />
+      <Field
+        label="Cuidados"
+        value={care}
+        onChangeText={setCare}
+        editable={!isBusy}
+        placeholder="Riego, luz, maceta…"
+        multiline
+      />
+      <View style={[styles.switchCard, isBusy && styles.dimmed]}>
+        <Text style={styles.label}>Disponible</Text>
+        <Switch
+          accessibilityLabel="Disponible"
+          value={isAvailable}
+          onValueChange={setIsAvailable}
+          disabled={isBusy}
+          trackColor={{ true: colors.primary, false: colors.switchOff }}
+          thumbColor={colors.surface}
+        />
       </View>
-      <Field label="Nombre" value={name} onChangeText={setName} error={errors.name} />
-      <Field label="Precio" value={price} onChangeText={setPrice} error={errors.price} keyboardType="number-pad" />
-      <Field label="Descripción" value={description} onChangeText={setDescription} multiline />
-      <Field label="Cuidados" value={care} onChangeText={setCare} placeholder="Riego, luz, maceta…" multiline />
-      <View style={styles.switchRow}>
-        <Text style={styles.switchLabel}>Disponible</Text>
-        <Switch accessibilityLabel="Disponible" value={isAvailable} onValueChange={setIsAvailable} />
-      </View>
-      {error && <ErrorText>{errorMessage(error)}</ErrorText>}
-      <Button title={save.isPending ? 'Guardando…' : 'Guardar'} disabled={isBusy} onPress={submit} />
+      {error && <ErrorBanner error={error} />}
+      <Button
+        title={save.isPending ? 'Guardando…' : 'Guardar'}
+        loading={save.isPending}
+        disabled={isBusy}
+        onPress={submit}
+      />
       {plant && (
         <Button
           title="Borrar planta"
           kind="danger"
+          icon="trash-outline"
           disabled={isBusy}
           onPress={() => confirm(`¿Borrar ${plant.name}?`, () => removePlant.mutate(String(plant.id)))}
         />
@@ -173,40 +229,86 @@ function PlantForm({ token, plant }: { token: string; plant?: Plant }) {
   )
 }
 
-function PhotoThumb({ uri, disabled, onRemove }: { uri: string; disabled: boolean; onRemove: () => void }) {
+type ThumbProps = { uri: string; cover: boolean; disabled: boolean; onRemove: () => void }
+
+function PhotoThumb({ uri, cover, disabled, onRemove }: ThumbProps) {
   return (
     <View>
-      <Image source={{ uri }} style={styles.thumb} />
+      <Image source={{ uri }} resizeMode="cover" style={styles.thumb} />
+      {cover && <Text style={styles.cover}>Portada</Text>}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Quitar foto"
         disabled={disabled}
-        hitSlop={8}
         onPress={onRemove}
-        style={styles.remove}
+        style={[styles.remove, disabled && styles.dimmed]}
       >
-        <Text style={styles.removeText}>×</Text>
+        <View style={styles.removeCircle}>
+          <Ionicons name="close" size={16} color={colors.surface} />
+        </View>
       </Pressable>
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  photos: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  photoActions: { flexDirection: 'row', justifyContent: 'space-around' },
-  thumb: { width: 96, height: 96, borderRadius: 8 },
-  remove: {
-    position: 'absolute',
-    top: 4,
-    right: 4,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+  photoSection: { gap: 8 },
+  label: { ...font.label, color: colors.text },
+  photos: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  noPhotos: {
+    height: 104,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.red,
+    gap: 8,
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: colors.inputBorder,
+    borderRadius: 12,
   },
-  removeText: { color: '#fff', fontSize: 20, lineHeight: 24, fontWeight: '700' },
-  switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 },
-  switchLabel: { fontWeight: '700' },
+  noPhotosText: { fontSize: 16, color: colors.textMuted },
+  photoActions: { marginTop: 4, gap: 8 },
+  thumb: { width: 104, height: 104, borderRadius: 12 },
+  cover: {
+    position: 'absolute',
+    left: 8,
+    bottom: 8,
+    fontSize: 12,
+    fontWeight: '700',
+    color: colors.surface,
+    backgroundColor: colors.photoBadgeBg,
+    borderRadius: 999,
+    overflow: 'hidden',
+    paddingVertical: 2,
+    paddingHorizontal: 8,
+  },
+  // Zona táctil de 48 con el círculo de 30 en la esquina de la foto.
+  remove: {
+    position: 'absolute',
+    top: -8,
+    right: -8,
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  removeCircle: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    borderWidth: 2,
+    borderColor: colors.background,
+    backgroundColor: colors.text,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  switchCard: {
+    ...card,
+    minHeight: 64,
+    paddingHorizontal: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  dimmed: { opacity: 0.55 },
 })

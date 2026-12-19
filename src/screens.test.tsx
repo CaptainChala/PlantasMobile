@@ -63,7 +63,7 @@ test('escribir rápido busca una sola vez, con el texto final', async () => {
 test('el corazón guarda solo el id en el teléfono', async () => {
   fetchMock.mockResolvedValue(respond(200, page))
   await show(<Home />)
-  await fireEvent.press(await screen.findByLabelText('Favorita: Cactus'))
+  await fireEvent.press(await screen.findByLabelText('Guardar Cactus en favoritas'))
   await waitFor(async () => expect(await AsyncStorage.getItem('favorites')).toBe('[7]'))
 })
 
