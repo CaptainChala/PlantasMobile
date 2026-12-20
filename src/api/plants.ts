@@ -3,7 +3,15 @@ import { File } from 'expo-file-system'
 import { z } from 'zod'
 import { API_URL } from '../lib/config'
 import type { PlantValues } from '../lib/schemas'
-import { pageSchema, PlantPhotoSchema, PlantSchema, type Plant, type PlantPhoto } from '../types/types'
+import {
+  pageSchema,
+  PlantMatchSchema,
+  PlantPhotoSchema,
+  PlantSchema,
+  type Plant,
+  type PlantMatch,
+  type PlantPhoto,
+} from '../types/types'
 
 export class ApiError extends Error {
   constructor(
@@ -97,6 +105,13 @@ export async function uploadPhoto(token: string, plantId: string, uri: string): 
   // Sin Content-Type a mano: fetch lo pone junto con el boundary.
   const res = await request('/api/photos/', { method: 'POST', headers: auth(token), body })
   return parse(res, PlantPhotoSchema)
+}
+
+export async function identifyPlant(token: string, uri: string): Promise<PlantMatch> {
+  const body = new FormData()
+  body.append('image', new File(uri))
+  const res = await request('/api/identify/', { method: 'POST', headers: auth(token), body })
+  return parse(res, PlantMatchSchema)
 }
 
 export async function deletePhoto(token: string, photoId: number): Promise<void> {

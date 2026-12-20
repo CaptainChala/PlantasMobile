@@ -15,6 +15,10 @@ export const PlantSchema = z.object({
 })
 export type Plant = z.infer<typeof PlantSchema>
 
+/** Sugerencia de /api/identify/ (Pl@ntNet): score va de 0 a 1. */
+export const PlantMatchSchema = z.object({ name: z.string(), scientific_name: z.string(), score: z.number() })
+export type PlantMatch = z.infer<typeof PlantMatchSchema>
+
 /** Página de DRF (PageNumberPagination) con los ítems que se le indiquen. */
 export const pageSchema = <T extends z.ZodType>(item: T) =>
   z.object({ count: z.number(), next: z.string().nullable(), previous: z.string().nullable(), results: z.array(item) })

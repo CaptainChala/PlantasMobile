@@ -4,10 +4,19 @@ import { Redirect, router, Stack, useLocalSearchParams } from 'expo-router'
 import { useRef, useState } from 'react'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Alert, Image, Keyboard, Pressable, StyleSheet, Switch, Text, View } from 'react-native'
-import { ApiError, deletePhoto, deletePlant, plantQueries, savePlant, uploadPhoto } from '../../api/plants'
+import {
+  ApiError,
+  deletePhoto,
+  deletePlant,
+  identifyPlant,
+  plantQueries,
+  savePlant,
+  uploadPhoto,
+} from '../../api/plants'
 import { card, colors, font } from '../../components/theme'
 import { Button, ErrorBanner, Field, FormScroll, LoadError, Loading } from '../../components/ui'
 import { useSession } from '../../hooks/useSession'
+import { errorMessage } from '../../lib/errors'
 import { fieldErrors, plantSchema, type PlantValues } from '../../lib/schemas'
 import type { Plant } from '../../types/types'
 
@@ -91,6 +100,19 @@ function PlantForm({ token, plant }: { token: string; plant?: Plant }) {
     onError,
   })
 
+  const identify = useMutation({
+    mutationFn: (uri: string) => identifyPlant(token, uri),
+    onSuccess: (match) =>
+      Alert.alert(`¿Es ${match.name}?`, `${match.scientific_name} · ${Math.round(match.score * 100)}% de coincidencia`, [
+        { text: 'No', style: 'cancel' },
+        { text: 'Usar nombre', onPress: () => setName(match.name) },
+      ]),
+    onError: (error) =>
+      error instanceof ApiError && error.status === 401
+        ? onError(error)
+        : Alert.alert('Sin sugerencia', errorMessage(error), [{ text: 'Aceptar' }]),
+  })
+
   const isBusy = save.isPending || removePhoto.isPending || removePlant.isPending
   const error = save.error ?? removePhoto.error ?? removePlant.error
 
@@ -170,6 +192,17 @@ function PlantForm({ token, plant }: { token: string; plant?: Plant }) {
             disabled={isBusy}
             onPress={pickPhotos}
           />
+          {/* Solo con fotos nuevas: las ya subidas son de una planta que ya tiene nombre. */}
+          {newPhotos.length > 0 && (
+            <Button
+              title="Sugerir nombre"
+              kind="secondary"
+              icon="sparkles-outline"
+              loading={identify.isPending}
+              disabled={isBusy}
+              onPress={() => identify.mutate(newPhotos[0])}
+            />
+          )}
         </View>
       </View>
       <Field
