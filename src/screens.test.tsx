@@ -1,9 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import * as ImagePicker from 'expo-image-picker'
 import { router } from 'expo-router'
 import type { ReactElement } from 'react'
+import { Alert } from 'react-native'
 import Home from './app/index'
 import PlantFormScreen from './app/plant/form'
 
@@ -63,7 +64,7 @@ test('escribir rápido busca una sola vez, con el texto final', async () => {
 test('el corazón guarda solo el id en el teléfono', async () => {
   fetchMock.mockResolvedValue(respond(200, page))
   await show(<Home />)
-  await fireEvent.press(await screen.findByLabelText('Favorita: Cactus'))
+  await fireEvent.press(await screen.findByLabelText('Guardar Cactus en favoritas'))
   await waitFor(async () => expect(await AsyncStorage.getItem('favorites')).toBe('[7]'))
 })
 
@@ -99,4 +100,27 @@ test('si falla una foto, reintentar no duplica la planta ni las fotos ya subidas
     'PATCH /api/plants/7/',
     'POST /api/photos/',
   ])
+})
+
+test('sugerir nombre manda la foto nueva y llena el nombre solo si se acepta', async () => {
+  jest.mocked(ImagePicker.launchImageLibraryAsync).mockResolvedValue({
+    canceled: false,
+    assets: [{ uri: 'file:///a.jpg' }],
+  } as ImagePicker.ImagePickerResult)
+  fetchMock.mockResolvedValueOnce(
+    respond(200, { name: 'Costilla de Adán', scientific_name: 'Monstera deliciosa', score: 0.87 }),
+  )
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {})
+
+  await show(<PlantFormScreen />)
+  await fireEvent.press(await screen.findByText('Elegir de galería'))
+  await fireEvent.press(await screen.findByText('Sugerir nombre'))
+  await waitFor(() => expect(alert).toHaveBeenCalled())
+
+  const [title, message, buttons] = alert.mock.calls[0]
+  expect(title).toBe('¿Es Costilla de Adán?')
+  expect(message).toContain('87%')
+  expect(new URL(fetchMock.mock.calls[0][0]).pathname).toBe('/api/identify/')
+  await act(() => buttons![1].onPress!())
+  expect(screen.getByDisplayValue('Costilla de Adán')).toBeTruthy()
 })

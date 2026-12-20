@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, Text } from 'react-native'
+import Ionicons from '@expo/vector-icons/Ionicons'
+import { Pressable, StyleSheet } from 'react-native'
 import { useFavorites } from '../hooks/useFavorites'
-import { colors } from './ui'
+import { colors } from './theme'
 
 export function FavoriteButton({ plantId, plantName }: { plantId: number; plantName: string }) {
   const { favorites, toggle } = useFavorites()
@@ -8,17 +9,20 @@ export function FavoriteButton({ plantId, plantName }: { plantId: number; plantN
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Favorita: ${plantName}`}
-      accessibilityState={{ selected: isFavorite }}
+      accessibilityLabel={isFavorite ? `Quitar ${plantName} de favoritas` : `Guardar ${plantName} en favoritas`}
       onPress={() => toggle(plantId)}
-      style={styles.button}
+      style={({ pressed }) => [styles.button, pressed && styles.pressed]}
     >
-      <Text style={styles.heart}>{isFavorite ? '♥' : '♡'}</Text>
+      <Ionicons
+        name={isFavorite ? 'heart' : 'heart-outline'}
+        size={26}
+        color={isFavorite ? colors.favorite : colors.text}
+      />
     </Pressable>
   )
 }
 
 const styles = StyleSheet.create({
-  button: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  heart: { fontSize: 28, color: colors.red },
+  button: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
+  pressed: { backgroundColor: colors.dangerSoft },
 })
