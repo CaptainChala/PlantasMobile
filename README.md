@@ -1,6 +1,6 @@
 # Plantas Mobile
 
-App (Expo + React Native + TypeScript) del catálogo de plantas de mi mamá. Los clientes miran y consultan por WhatsApp; ella administra el catálogo desde el mismo teléfono. La API es la de Django en `../CatalogoPlantas/backend`.
+App (Expo + React Native + TypeScript) del catálogo de plantas de mi mamá. Los clientes miran y consultan por WhatsApp; ella administra el catálogo desde el mismo teléfono. La API es la de Django del repo [CatalogoPlantas](https://github.com/CaptainChala/CatalogoPlantas).
 
 **Clientes:** lista con scroll infinito, buscador, detalle con galería, favoritas guardadas en el teléfono y consulta por WhatsApp.
 **Administradora** (botón «Administrar»): crear, editar y borrar plantas, con fotos de la cámara o la galería.
@@ -68,4 +68,6 @@ eas build --profile preview --platform android
 
 ## Estado
 
-App completa en local. Falta publicar el backend con HTTPS y hacer el build; hoy solo funciona en la misma red Wi-Fi que el PC.
+- **API publicada con HTTPS** en PythonAnywhere: [captainchala.pythonanywhere.com/api/plants/](https://captainchala.pythonanywhere.com/api/plants/).
+- **Build de producción (AAB) generado con EAS**; todavía no está subido a Google Play.
+- **Siguiente paso:** prueba cerrada en Google Play. Una cuenta de desarrollador personal nueva necesita 12 testers durante 14 días antes de pedir acceso a producción.
