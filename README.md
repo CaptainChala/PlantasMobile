@@ -66,8 +66,20 @@ eas build --profile preview --platform android
 - El `android.package` es `com.capitanchanclas.plantas` (en `app.json`). Una vez subido a Google Play ya no se puede cambiar.
 - Un build de preview **no** es publicar en la tienda.
 
+### Actualizaciones OTA (EAS Update)
+
+Cada perfil compila con su canal (`development`, `preview`, `production`). Un cambio solo de JavaScript, o de una variable `EXPO_PUBLIC_*`, llega a los celulares sin build nueva ni revisión de Google Play:
+
+```powershell
+eas update --channel production --environment production --message "Qué cambia"
+```
+
+- La app busca la actualización al abrirse, la baja en segundo plano y la aplica **la siguiente vez que se abre**.
+- `runtimeVersion` sigue a `version` de `app.json`. Si cambias algo nativo (agregar o actualizar un módulo nativo, permisos, ícono, `app.json`), sube `version` y haz una build nueva: las builds viejas dejan de recibir updates hechos para la nueva.
+- `--environment` es obligatorio: toma las variables de ese entorno de EAS, no de tu `.env`.
+
 ## Estado
 
 - **API publicada con HTTPS** en PythonAnywhere: [captainchala.pythonanywhere.com/api/plants/](https://captainchala.pythonanywhere.com/api/plants/).
-- **Build de producción (AAB) generado con EAS**; todavía no está subido a Google Play.
+- **Build de producción en la prueba interna de Google Play**, con actualizaciones OTA por el canal `production`.
 - **Siguiente paso:** prueba cerrada en Google Play. Una cuenta de desarrollador personal nueva necesita 12 testers durante 14 días antes de pedir acceso a producción.
