@@ -20,7 +20,6 @@ import { errorMessage } from '../../lib/errors'
 import { fieldErrors, plantSchema, type PlantValues } from '../../lib/schemas'
 import type { Plant } from '../../types/types'
 
-/** Sin `id` crea una planta; con `id` la edita. */
 export default function PlantFormScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>()
   const session = useSession()
@@ -37,7 +36,6 @@ export default function PlantFormScreen() {
 const pickerOptions: ImagePicker.ImagePickerOptions = {
   mediaTypes: ['images'],
   quality: 0.7,
-  // iPhone guarda en HEIC y el servidor no lo lee: se pide JPEG.
   preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
 }
 
@@ -52,7 +50,6 @@ function PlantForm({ token, plant }: { token: string; plant?: Plant }) {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [photos, setPhotos] = useState(plant?.photos ?? [])
   const [newPhotos, setNewPhotos] = useState<string[]>([])
-  // Si la planta se crea pero falla una foto, el reintento debe editarla y no crear otra igual.
   const savedId = useRef(plant && String(plant.id))
 
   const refreshCatalog = () => queryClient.invalidateQueries({ queryKey: plantQueries.all() })
@@ -77,7 +74,6 @@ function PlantForm({ token, plant }: { token: string; plant?: Plant }) {
     },
     onSuccess: () => router.back(),
     onError,
-    // También si falla: la planta pudo alcanzar a guardarse.
     onSettled: () => void refreshCatalog(),
   })
 
@@ -94,7 +90,6 @@ function PlantForm({ token, plant }: { token: string; plant?: Plant }) {
     mutationFn: (plantId: string) => deletePlant(token, plantId),
     onSuccess: () => {
       router.dismissTo('/')
-      // Solo las listas: volver a pedir el detalle de algo borrado daría 404.
       void queryClient.invalidateQueries({ queryKey: plantQueries.lists() })
     },
     onError,
@@ -129,7 +124,7 @@ function PlantForm({ token, plant }: { token: string; plant?: Plant }) {
   }
 
   const pickPhotos = async () => {
-    Keyboard.dismiss() // si queda abierto tapa el botón "Listo" de la galería
+    Keyboard.dismiss()
     addPhotos(await ImagePicker.launchImageLibraryAsync({ ...pickerOptions, allowsMultipleSelection: true }))
   }
 
@@ -315,7 +310,6 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     paddingHorizontal: 8,
   },
-  // Zona táctil de 48 con el círculo de 30 en la esquina de la foto.
   remove: {
     position: 'absolute',
     top: -8,
