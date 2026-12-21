@@ -22,7 +22,6 @@ import { useDebounced } from '../hooks/useDebounced'
 import { useSession } from '../hooks/useSession'
 
 export default function Home() {
-  // Dos valores: lo que se escribe y lo que se busca (recién al dejar de escribir).
   const [text, setText] = useState('')
   const [focused, setFocused] = useState(false)
   const search = useDebounced(text.trim())
@@ -36,7 +35,6 @@ export default function Home() {
       { text: 'Cerrar sesión', onPress: () => void logout() },
     ])
 
-  // `data` primero: si falla un refresco, la lista que ya había sigue en pantalla.
   const content = query.data ? (
     <FlatList
       data={query.data.pages.flatMap((page) => page.results)}
