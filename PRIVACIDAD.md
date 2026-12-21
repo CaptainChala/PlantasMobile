@@ -12,6 +12,7 @@ Plantas de Luz es el catálogo de una tienda de plantas: los clientes ven las pl
 - **No necesitas cuenta.**
 - **Favoritas:** se guardan solo en tu teléfono, como una lista de plantas marcadas. No se envían a ningún servidor y se borran al desinstalar la app.
 - **Consultas por WhatsApp:** el nombre y el mensaje que escribes no pasan por nuestros servidores. La app abre WhatsApp con el texto listo y tú decides si lo envías; desde ahí rige la política de privacidad de WhatsApp.
+- **Actualizaciones:** al abrirse, la app consulta a los servidores de [Expo](https://expo.dev/privacy) si hay una versión nueva y la descarga. Para eso envía la versión de la app y un identificador aleatorio de la instalación, que no está ligado a tu nombre ni a tu cuenta.
 - **Datos técnicos:** al cargar o buscar en el catálogo, el servidor registra datos técnicos de la conexión (dirección IP, fecha y recurso pedido, que incluye lo que buscas), como cualquier sitio web.
 
 ## Si administras el catálogo
@@ -27,6 +28,7 @@ Solo la administradora de la tienda inicia sesión; la app no permite crear cuen
 - Los datos del catálogo y sus fotos se guardan en los servidores de [PythonAnywhere](https://www.pythonanywhere.com/privacy/), en Estados Unidos.
 - Las plantas y sus fotos se mantienen mientras estén publicadas. Al borrar una planta o una foto, el archivo se elimina del servidor.
 - Los registros técnicos los conserva PythonAnywhere según su propia política.
+- Expo, que entrega las actualizaciones de la app, procesa el identificador de instalación según su propia política.
 
 ## Tus derechos
 

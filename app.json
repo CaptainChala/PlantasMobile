@@ -5,6 +5,12 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/a5d78ccd-5dbb-4f94-b98c-db953e79c5e8"
+    },
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true
