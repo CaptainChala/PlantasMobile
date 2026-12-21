@@ -1,18 +1,18 @@
 # Política de privacidad
 
-- **App:** Plantas (Android, `com.capitanchanclas.plantas`)
+- **App:** Plantas de Luz (Android, `com.capitanchanclas.plantas`)
 - **Responsable:** Cristian Chala
 - **Contacto:** captainchala@gmail.com
 - **Última actualización:** 21 de diciembre de 2026
 
-Plantas es el catálogo de una tienda de plantas: los clientes ven las plantas y consultan por WhatsApp, y la administradora de la tienda publica el catálogo. La app no tiene publicidad, no usa herramientas de analítica ni de seguimiento y no vende ni comparte datos con fines comerciales.
+Plantas de Luz es el catálogo de una tienda de plantas: los clientes ven las plantas y consultan por WhatsApp, y la administradora de la tienda publica el catálogo. La app no tiene publicidad, no usa herramientas de analítica ni de seguimiento y no vende ni comparte datos con fines comerciales.
 
 ## Si miras el catálogo
 
 - **No necesitas cuenta.**
 - **Favoritas:** se guardan solo en tu teléfono, como una lista de plantas marcadas. No se envían a ningún servidor y se borran al desinstalar la app.
 - **Consultas por WhatsApp:** el nombre y el mensaje que escribes no pasan por nuestros servidores. La app abre WhatsApp con el texto listo y tú decides si lo envías; desde ahí rige la política de privacidad de WhatsApp.
-- **Datos técnicos:** al cargar el catálogo, el servidor registra datos técnicos de la conexión (dirección IP, fecha y recurso pedido), como cualquier sitio web.
+- **Datos técnicos:** al cargar o buscar en el catálogo, el servidor registra datos técnicos de la conexión (dirección IP, fecha y recurso pedido, que incluye lo que buscas), como cualquier sitio web.
 
 ## Si administras el catálogo
 
@@ -30,7 +30,21 @@ Solo la administradora de la tienda inicia sesión; la app no permite crear cuen
 
 ## Tus derechos
 
-Puedes pedir acceso, corrección o eliminación de tus datos escribiendo al contacto de arriba, conforme a la Ley N° 19.628 sobre protección de datos personales y sus modificaciones.
+Puedes pedir acceso, corrección o eliminación de tus datos escribiendo al contacto de arriba (para eliminarlos, sigue los pasos de la sección siguiente), conforme a la Ley N° 19.628 sobre protección de datos personales y sus modificaciones.
+
+## Eliminar tus datos
+
+Para pedir que se borren tus datos de Plantas de Luz:
+
+1. Escribe a captainchala@gmail.com con el asunto «Eliminar mis datos - Plantas de Luz».
+2. Si administras el catálogo, indica tu nombre de usuario. Si eres cliente, indica qué quieres borrar.
+3. Te confirmamos por correo cuando esté hecho.
+
+Qué se borra y qué se conserva:
+
+- **Cuenta de administración:** se borran el usuario, su contraseña y su sesión. Las plantas y fotos que publicó son el catálogo de la tienda; se borran también si lo pides.
+- **Clientes:** la app no guarda en el servidor datos que te identifiquen. Tus favoritas están solo en tu teléfono: las borras quitándolas o desinstalando la app.
+- **Registros técnicos** (IP, fecha y recurso pedido, incluidas las búsquedas): no se pueden borrar por persona; PythonAnywhere los conserva y elimina según su propia política.
 
 ## Menores de edad
 
