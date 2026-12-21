@@ -10,6 +10,7 @@ export const colors = {
   textMuted: '#56635A',
   inputBorder: '#7F8B83', // 3,6:1 sobre blanco
   favorite: '#C8372D', // solo el corazón marcado
+  sun: '#E8A93A', // sol del título, el mismo amarillo del ícono un poco más oscuro para el fondo claro
   danger: '#B3261E',
   dangerSoft: '#FCECEA',
   disabledBg: '#DDE1DA',

@@ -12,7 +12,6 @@ import { useSession } from '../../hooks/useSession'
 import { formatCLP } from '../../lib/format'
 import type { Plant } from '../../types/types'
 
-// El nombre del archivo [id] es el dato que llega en la URL.
 export default function PlantDetail() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const { data, isPending, refetch } = useQuery(plantQueries.detail(id))
@@ -22,7 +21,6 @@ export default function PlantDetail() {
   if (!data) return <LoadError message="No se pudo cargar la planta" onRetry={() => refetch()} />
 
   return (
-    // Sin padding arriba ni a los lados: la galería llega a los bordes.
     <FormScroll style={styles.scroll}>
       <Stack.Screen options={{ title: data.name }} />
       {data.photos.length > 0 && <Gallery plant={data} />}
@@ -144,7 +142,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     fontVariant: ['tabular-nums'],
   },
-  // 340 de foto − 20 de margen: los puntos quedan sobre la foto, no sobre el texto de abajo.
   dots: { position: 'absolute', top: 320, left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', gap: 6 },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.55)' },
   dotActive: { width: 20, backgroundColor: colors.surface },
