@@ -80,6 +80,6 @@ eas update --channel production --environment production --message "Qué cambia"
 
 ## Estado
 
-- **API publicada con HTTPS** en PythonAnywhere: [captainchala.pythonanywhere.com/api/plants/](https://captainchala.pythonanywhere.com/api/plants/).
+- **API publicada con HTTPS** en Google Cloud Run, con la base en Supabase: [plantas-api-974576079937.us-central1.run.app/api/plants/](https://plantas-api-974576079937.us-central1.run.app/api/plants/).
 - **Build de producción en la prueba interna de Google Play**, con actualizaciones OTA por el canal `production`.
 - **Siguiente paso:** prueba cerrada en Google Play. Una cuenta de desarrollador personal nueva necesita 12 testers durante 14 días antes de pedir acceso a producción.

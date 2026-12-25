@@ -3,7 +3,7 @@
 - **App:** Plantas de Luz (Android, `com.capitanchanclas.plantas`)
 - **Responsable:** Cristian Chala
 - **Contacto:** captainchala@gmail.com
-- **Última actualización:** 21 de diciembre de 2026
+- **Última actualización:** 25 de diciembre de 2026
 
 Plantas de Luz es el catálogo de una tienda de plantas: los clientes ven las plantas y consultan por WhatsApp, y la administradora de la tienda publica el catálogo. La app no tiene publicidad, no usa herramientas de analítica ni de seguimiento y no vende ni comparte datos con fines comerciales.
 
@@ -25,9 +25,10 @@ Solo la administradora de la tienda inicia sesión; la app no permite crear cuen
 
 ## Dónde y por cuánto tiempo
 
-- Los datos del catálogo y sus fotos se guardan en los servidores de [PythonAnywhere](https://www.pythonanywhere.com/privacy/), en Estados Unidos.
+- El servidor corre en [Google Cloud](https://cloud.google.com/terms/cloud-privacy-notice), que también guarda las fotos. Los datos del catálogo y la cuenta de administración se guardan en una base de datos de [Supabase](https://supabase.com/privacy). Ambos están en Estados Unidos.
 - Las plantas y sus fotos se mantienen mientras estén publicadas. Al borrar una planta o una foto, el archivo se elimina del servidor.
-- Los registros técnicos los conserva PythonAnywhere según su propia política.
+- Cada semana se guarda en Google Cloud una copia de respaldo de la base de datos, sin las fotos, y cada copia se borra a las 8 semanas. Lo que borres puede seguir hasta ese plazo en las copias anteriores.
+- Los registros técnicos quedan en Google Cloud y se borran a los 30 días. Los anteriores al 25 de diciembre de 2026 están en [PythonAnywhere](https://www.pythonanywhere.com/privacy/), el servidor anterior, que los conserva según su propia política.
 - Expo, que entrega las actualizaciones de la app, procesa el identificador de instalación según su propia política.
 
 ## Tus derechos
@@ -46,7 +47,7 @@ Qué se borra y qué se conserva:
 
 - **Cuenta de administración:** se borran el usuario, su contraseña y su sesión. Las plantas y fotos que publicó son el catálogo de la tienda; se borran también si lo pides.
 - **Clientes:** la app no guarda en el servidor datos que te identifiquen. Tus favoritas están solo en tu teléfono: las borras quitándolas o desinstalando la app.
-- **Registros técnicos** (IP, fecha y recurso pedido, incluidas las búsquedas): no se pueden borrar por persona; PythonAnywhere los conserva y elimina según su propia política.
+- **Registros técnicos** (IP, fecha y recurso pedido, incluidas las búsquedas): no se pueden borrar por persona; se borran solos a los 30 días (los anteriores al 25 de diciembre de 2026, según la política de PythonAnywhere).
 
 ## Menores de edad
 
